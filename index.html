@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24160d">
+<title>Şadırvan 101</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#24160d;--panel:#3a2516;--wood:#6b3f22;--felt:#11643f;--felt2:#0d5535;--tile:#f7f2e4;--ink:#1d1a16;--mut:#d8c6ae;--mut2:#6b5a45;--gold:#e0a940;--red:#c62828;--blue:#1f5fbf;--yel:#b07a00;--line:#e4dccb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:#f5ecdd;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom))}
+h1{margin:0;font:400 30px/1.05 Georgia,"Times New Roman",serif;color:var(--gold);letter-spacing:.3px}
+h2{margin:0;font-size:17px;font-weight:800}
+p{margin:0}
+.sub{font-size:14px;color:var(--mut);margin-top:4px}
+.head{display:flex;align-items:center;gap:12px;padding:0 6px 12px}
+.head .grow{flex:1}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:46px;padding:0 16px;font-weight:700;font-size:15px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.pri{background:var(--gold);color:var(--bg)}
+.sec{background:var(--panel);color:#f5ecdd}
+.ghost{background:transparent;color:var(--gold);padding:0 8px;min-height:40px}
+.back{width:44px;padding:0;background:var(--panel);color:#f5ecdd;font-size:22px}
+.big{width:100%;min-height:54px;font-size:17px;font-weight:800}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.card{background:var(--tile);color:var(--ink);border-radius:16px;padding:8px 14px;margin-top:12px}
+.dark{background:var(--panel);border-radius:16px;padding:12px 14px;margin-top:12px}
+.note{font-size:13px;color:var(--mut);margin:10px 6px 0;line-height:1.45}
+.card .note{color:var(--mut2);margin:8px 0 4px}
+input[type=text]{flex:1;min-height:46px;border:0;border-radius:12px;padding:0 12px;background:var(--panel);color:#f5ecdd;font-size:16px}
+input::placeholder{color:#a8957c}
+.list>*{border-top:1px solid var(--line)}
+.list>*:first-child{border-top:0}
+.chk{display:flex;align-items:center;gap:12px;width:100%;background:transparent;color:var(--ink);font-weight:500;font-size:16px;padding:0;min-height:46px;border-radius:0;text-align:left}
+.box{width:26px;height:26px;border-radius:7px;border:2px solid #b9ab95;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex:none}
+.on .box{background:var(--felt);border-color:var(--felt)}
+.del{margin-left:auto;background:#e9e1cc;color:var(--ink);min-height:34px;font-size:13px;padding:0 10px}
+.st{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.st th{font-size:12px;font-weight:500;color:var(--mut2);text-align:right;padding:6px 4px}
+.st td{padding:7px 4px;border-top:1px solid var(--line);text-align:right;font-size:14px}
+.st th:nth-child(2),.st td:nth-child(2){text-align:left}
+.st td:first-child{color:var(--mut2);font-size:13px;width:24px}
+.st td:nth-child(2){font-size:15px;font-weight:500}
+.st td.t{font-size:18px;font-weight:800}
+.st tr.lead td:nth-child(2){font-weight:800}.st tr.lead td.t{color:#b0362a}
+.tables{display:grid;gap:10px;margin-top:4px}
+.tables.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tbl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto auto;align-items:center;justify-items:center;gap:4px}
+.seat{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:14px;text-align:center;max-width:100%}
+.seat span{width:38px;height:38px;border-radius:50%;background:var(--tile);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800}
+.seat.empty span{background:transparent;border:2px dashed #7a5a3d;color:#7a5a3d}
+.seat b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.s-n{grid-column:2;grid-row:1}.s-w{grid-column:1;grid-row:2}.s-e{grid-column:3;grid-row:2}.s-s{grid-column:2;grid-row:3}
+.felt{grid-column:2;grid-row:2;width:min(46vw,190px);aspect-ratio:1;border-radius:22px;background:var(--wood);padding:9px;box-shadow:0 12px 26px rgba(0,0,0,.45);position:relative}
+.two .felt{width:min(22vw,104px);border-radius:16px;padding:6px}
+.felt i{display:block;width:100%;height:100%;border-radius:15px;background:radial-gradient(circle at 50% 45%,#17784c,var(--felt2));position:relative}
+.two .felt i{border-radius:11px}
+.rack{position:absolute;background:#a87d47;border-radius:3px}
+.rack.h{left:22%;right:22%;height:9%}.rack.v{top:22%;bottom:22%;width:9%}
+.rack.t{top:5%}.rack.b{bottom:5%}.rack.l{left:5%}.rack.r{right:5%}
+.pile{position:absolute;left:30%;top:36%;width:20%;height:27%;border-radius:4px;background:#e9e1cc;box-shadow:3px 3px 0 #d6ccb2,6px 6px 0 #c4b897}
+.ind{position:absolute;left:55%;top:35%;width:18%;height:26%;border-radius:4px;background:var(--tile);color:var(--red);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:clamp(11px,3.4vw,18px);transform:rotate(8deg);box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.tname{grid-column:1/4;font-size:13px;color:var(--mut);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 6px 0}
+.chips small{font-size:13px;color:var(--mut)}
+.chip{font-size:13px;background:var(--panel);border-radius:999px;padding:4px 10px}
+.chip.x{opacity:.6;text-decoration:line-through}
+.toast{background:#11643f;border-radius:12px;padding:10px 12px;margin-top:12px;display:flex;align-items:center;gap:10px;font-size:14px}
+.toast span{flex:1}
+.toast button{min-height:36px;background:var(--tile);color:var(--ink);font-size:13px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--panel);border-radius:12px;padding:4px;margin-top:4px}
+.seg button{min-height:40px;background:transparent;color:#f5ecdd}
+.seg button.on{background:var(--gold);color:var(--bg)}
+.prow{display:flex;align-items:center;gap:6px;min-height:48px;flex-wrap:wrap;padding:4px 0}
+.prow b{flex:1 1 60px;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt{min-height:36px;padding:0 7px;font-size:12.5px;font-weight:600;background:#e9e1cc;color:var(--ink);border-radius:8px}
+.opt.on{background:var(--felt);color:#fff}.opt.k.on{background:var(--mut2)}.opt.x.on{background:#8a3a2a}
+.tcards{display:grid;gap:8px;margin-top:10px}
+.tcards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tcard{background:var(--wood);border-radius:14px;padding:6px}
+.tcard div{background:radial-gradient(circle at 50% 40%,#17784c,var(--felt2));border-radius:10px;padding:8px 10px;font-size:14px}
+.tcard p{display:flex;justify-content:space-between;font-weight:700}
+.warn{color:#f3c56a}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:var(--felt);border:9px solid var(--wood);border-radius:20px;padding:12px;margin-top:8px}
+.tile{background:var(--tile);color:var(--ink);min-height:100px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .12s}
+.tile .n{font-size:36px;font-weight:800;line-height:1;color:#b9ab95}
+.tile b{font-size:16px}.tile small{font-size:12px;color:var(--mut2);font-weight:500}
+.tile.r{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.tile.r1 .n{color:var(--red)}.tile.r2 .n{color:var(--blue)}.tile.r3 .n{color:var(--yel)}.tile.r4 .n{color:var(--ink)}
+.game{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:transparent;color:#f5ecdd;text-align:left;padding:8px 6px;border-radius:10px;font-weight:500;min-height:52px}
+.game.on{background:var(--bg)}
+.game b{display:block;font-size:15px}.game small{display:block;font-size:13px;color:var(--mut)}
+.game em{font-style:normal;color:var(--gold);font-weight:700;font-size:14px}
+.home-hero{display:flex;flex-direction:column;align-items:center;padding:24px 0 10px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.modal>div{background:var(--panel);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"><h1>Şadırvan 101</h1><p class="sub">Yükleniyor…</p></main>
+<script>
+{
+const KEY = 'sadirvan101-v1';
+const PTS = [0, 2, 3, 5], BENCH = 3, MONTH_PTS = [10, 8, 6, 5, 4, 3, 2, 1];
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const fmtDate = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }); };
+const fmtMonth = (s) => { const [y, m] = s.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }); };
+
+let S = { players: [], game: null, archive: [] };
+let V = { view: 'home', sel: [], edit: false, picks: {}, toast: '', open: null, month: null, confirm: '', modal: '' };
+try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.players)) S = Object.assign(S, d); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const name = (id) => (S.players.find((p) => p.id === id) || { name: '?' }).name;
+const go = (v) => { V.view = v; V.confirm = ''; render(); scrollTo(0, 0); };
+const set = (fn) => { fn(); save(); render(); };
+
+/* ---------- oyun hesapları ---------- */
+function atTable(g, t) { return g.present.filter((id) => g.status[id] === t); }
+function standings(g) {
+  return g.present.map((id) => {
+    let tot = 0, el = 0, w = 0;
+    g.rounds.forEach((r) => {
+      tot += r.scores[id] ?? BENCH;
+      const all = [].concat(r.ranks.m1 || [], r.ranks.m2 || []);
+      if (all.includes(id)) el++;
+      if ((r.ranks.m1 || [])[0] === id || (r.ranks.m2 || [])[0] === id) w++;
+    });
+    return { id, name: name(id), tot, el, w };
+  }).sort((a, b) => a.tot - b.tot || b.w - a.w || a.name.localeCompare(b.name, 'tr'));
+}
+function setStatus(g, id, st) {
+  g.status[id] = st;
+  g.benchQ = g.benchQ.filter((x) => x !== id);
+  if (st === 'k') g.benchQ.push(id);
+}
+function drawCard(title, sub, rows, cols) {
+  const W = 1080, pad = 64, rowH = 92, top = 330, n = rows.length;
+  const H = top + 70 + n * rowH + 150;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const rr = (X, Y, w, h, r, f) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); x.fillStyle = f; x.fill(); };
+  x.fillStyle = '#24160d'; x.fillRect(0, 0, W, H);
+  // başlık bandı: çuha
+  rr(pad - 16, 48, W - 2 * pad + 32, 230, 34, '#6b3f22');
+  const gr = x.createRadialGradient(W / 2, 120, 40, W / 2, 160, 600); gr.addColorStop(0, '#17784c'); gr.addColorStop(1, '#0d5535');
+  rr(pad, 64, W - 2 * pad, 198, 24, gr);
+  x.fillStyle = '#e0a940'; x.font = '400 76px Georgia, "Times New Roman", serif'; x.textBaseline = 'alphabetic';
+  x.fillText('Şadırvan 101', pad + 40, 160);
+  x.fillStyle = '#f5ecdd'; x.font = '600 38px system-ui, -apple-system, Roboto, sans-serif'; x.fillText(title, pad + 40, 216);
+  x.fillStyle = '#cfe6d8'; x.font = '400 30px system-ui, -apple-system, Roboto, sans-serif'; x.fillText(sub, pad + 40, 252);
+  // taşlar
+  [['1', '#c62828'], ['0', '#1f5fbf'], ['1', '#1d1a16']].forEach(([t, col], i) => { const X = W - pad - 220 + i * 62, Y = 112; rr(X + 4, Y + 6, 54, 76, 8, 'rgba(0,0,0,.3)'); rr(X, Y, 54, 76, 8, '#f7f2e4'); x.fillStyle = col; x.font = '800 44px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText(t, X + 27, Y + 54); x.textAlign = 'left'; });
+  // tablo
+  rr(pad - 16, top - 20, W - 2 * pad + 32, 90 + n * rowH, 30, '#f7f2e4');
+  const colX = cols.map((_, i) => W - pad - 10 - (cols.length - 1 - i) * 150);
+  x.fillStyle = '#6b5a45'; x.font = '500 28px system-ui, sans-serif';
+  x.fillText('#', pad + 10, top + 34); x.fillText('Oyuncu', pad + 70, top + 34);
+  x.textAlign = 'right'; cols.forEach((cl, i) => x.fillText(cl[0], colX[i], top + 34)); x.textAlign = 'left';
+  rows.forEach((r, i) => {
+    const Y = top + 60 + i * rowH;
+    x.fillStyle = '#e4dccb'; x.fillRect(pad + 4, Y, W - 2 * pad - 8, 2);
+    const mid = Y + rowH / 2 + 14;
+    x.fillStyle = '#6b5a45'; x.font = '500 32px system-ui, sans-serif'; x.fillText(String(i + 1), pad + 10, mid);
+    x.fillStyle = '#1d1a16'; x.font = (i ? '500' : '800') + ' 40px system-ui, sans-serif';
+    let nm = r.name; while (x.measureText(nm).width > colX[0] - 190 - pad - 70 && nm.length > 2) nm = nm.slice(0, -2) + '…';
+    x.fillText(nm, pad + 70, mid);
+    x.textAlign = 'right';
+    cols.forEach((cl, j) => { const big = cl[2]; x.font = (big ? '800 46px' : '500 34px') + ' system-ui, sans-serif'; x.fillStyle = big && i === 0 ? '#b0362a' : '#1d1a16'; x.fillText(String(cl[1](r)), colX[j], mid); });
+    x.textAlign = 'left';
+  });
+  x.fillStyle = '#d8c6ae'; x.font = '400 28px system-ui, sans-serif';
+  x.fillText(cols.length && cols[cols.length - 1][0] === 'Puan' ? 'Oyun sırasına göre 10-8-6-5-4-3-2-1 puan · en çok puan önde' : 'Masada 0-2-3-5, kenarda 3 puan · en düşük toplam önde', pad, H - 60);
+  return c;
+}
+async function shareImg(title, sub, rows, cols) {
+  const c = drawCard(title, sub, rows, cols);
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  const file = new File([blob], 'sadirvan101-' + today() + '.png', { type: 'image/png' });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  V.modal = { url: c.toDataURL('image/png'), name: file.name }; render();
+}
+
+/* ---------- ortak parçalar ---------- */
+const head = (title, sub, back) => `<div class="head">${back ? `<button class="back" data-go="${back}" aria-label="Geri">‹</button>` : ''}<div class="grow"><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div></div>`;
+const stTable = (rows, cols) => `<table class="st"><thead><tr><th>#</th><th>Oyuncu</th>${cols.map((c) => `<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr class="${i ? '' : 'lead'}"><td>${i + 1}</td><td>${esc(r.name)}</td>${cols.map((c) => `<td class="${c[2] || ''}">${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
+function tableGraphic(g, t, label) {
+  const ids = atTable(g, t);
+  const seat = (id, cls) => id ? `<div class="seat ${cls}"><span>${esc(name(id)[0] || '?')}</span><b>${esc(name(id))}</b></div>` : `<div class="seat empty ${cls}"><span>+</span><b>&nbsp;</b></div>`;
+  return `<div class="tbl">${seat(ids[0], 's-n')}${seat(ids[3], 's-w')}<div class="felt" aria-hidden="true"><i><span class="rack h t"></span><span class="rack h b"></span><span class="rack v l"></span><span class="rack v r"></span><span class="pile"></span><span class="ind">${(g.rounds.length % 13) + 1}</span></i></div>${seat(ids[1], 's-e')}${seat(ids[2], 's-s')}${label || ids.length > 4 ? `<p class="tname">${label || 'Masa'}${ids.length > 4 ? ' · ' + ids.length + ' kişi, fazla' : ''}</p>` : ''}</div>`;
+}
+
+/* ---------- ekranlar ---------- */
+function vHome() {
+  return `<div class="home-hero"><h1 style="font-size:44px">Şadırvan 101</h1><p class="sub">Okey 101 puan defteri</p></div>
+  <button class="pri big" data-act="newgame">Yeni oyun</button>
+  <div class="row" style="margin-top:10px"><button class="sec" data-go="games">Oyunlar (${S.archive.length})</button><button class="sec" data-go="month">Ay sıralaması</button></div>
+  <div class="dark"><h2>Puanlama</h2><p class="note" style="margin:6px 0 0">Her elde masada birinci 0, ikinci 2, üçüncü 3, dördüncü 5 puan alır. O oyunda bulunup kenarda bekleyen 3 puan alır. En düşük toplam kazanır.</p></div>
+  <p class="note">Bütün kayıtlar sadece bu telefonda, bu tarayıcıda saklanır.</p>`;
+}
+
+function vSetup() {
+  const rows = S.players.slice().sort((a, b) => a.name.localeCompare(b.name, 'tr')).map((p) => {
+    const on = V.sel.includes(p.id);
+    return `<div style="display:flex;align-items:center"><button class="chk ${on ? 'on' : ''}" data-tog="${p.id}"><span class="box">${on ? '✓' : ''}</span>${esc(p.name)}</button>${V.edit ? `<button class="del" data-delp="${p.id}">Sil</button>` : ''}</div>`;
+  }).join('');
+  return head('Yeni oyun', fmtDate(today()), 'home') +
+  `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0"><h2>Bugün kimler geldi?</h2><button class="ghost" style="color:var(--mut2)" data-act="editp">${V.edit ? 'Bitti' : 'Düzenle'}</button></div>
+  <div class="list">${rows || '<p class="note">Henüz kayıtlı oyuncu yok. Aşağıdan ekle.</p>'}</div><p class="note">${V.sel.length} kişi seçildi</p></div>
+  <form class="row" style="margin-top:12px" data-form="addp"><input type="text" id="pname" placeholder="Yeni oyuncu kaydet" maxlength="20" autocomplete="off"><button class="sec" style="flex:0 0 auto;color:var(--gold)">Kaydet</button></form>
+  <p class="note">Oyuncular bir kez kaydedilir. Kimin masaya oturacağını bir sonraki adımda seçersin.</p>
+  <button class="pri big" style="margin-top:14px" data-act="start" ${V.sel.length ? '' : 'disabled'}>Devam: masayı kur</button>`;
+}
+
+function vSeat() {
+  const g = S.game;
+  const opts = g.tables === 2 ? [['m1', 'Masa 1'], ['m2', 'Masa 2'], ['k', 'Kenar'], ['x', 'Ayrıldı']] : [['m1', 'Masa'], ['k', 'Kenar'], ['x', 'Ayrıldı']];
+  const card = (t, l) => { const ids = atTable(g, t); return `<div class="tcard"><div><p><span>${l}</span><span class="${ids.length === 4 ? '' : 'warn'}">${ids.length}/4</span></p><span>${ids.length ? ids.map((i) => esc(name(i))).join(', ') : 'Boş'}</span></div></div>`; };
+  const rows = g.present.map((id) => `<div class="prow"><b>${esc(name(id))}</b>${opts.map(([v, l]) => `<button class="opt ${v} ${g.status[id] === v ? 'on' : ''}" data-seat="${id}" data-v="${v}">${l}</button>`).join('')}</div>`).join('');
+  return head('Masa düzeni', 'İstediğin zaman değiştirebilirsin', g.rounds.length || V.started ? 'live' : 'setup') +
+  `<div class="seg"><button class="${g.tables === 1 ? 'on' : ''}" data-tables="1">Tek masa</button><button class="${g.tables === 2 ? 'on' : ''}" data-tables="2">İki masa</button></div>
+  <div class="tcards ${g.tables === 2 ? 'two' : ''}">${card('m1', g.tables === 2 ? 'Masa 1' : 'Masa')}${g.tables === 2 ? card('m2', 'Masa 2') : ''}</div>
+  <div class="card list">${rows}</div>
+  <p class="note">Kenardakiler ve ayrılanlar her el için 3 puan alır. Ayrılan kişi geri gelirse onu tekrar masaya ya da kenara alabilirsin.</p>
+  <button class="pri big" style="margin-top:14px" data-go="live">Tamam</button>`;
+}
+
+function vLive() {
+  const g = S.game, st = standings(g);
+  const bench = g.benchQ.filter((id) => g.status[id] === 'k'), gone = g.present.filter((id) => g.status[id] === 'x');
+  const tbls = g.tables === 2 ? tableGraphic(g, 'm1', 'Masa 1') + tableGraphic(g, 'm2', 'Masa 2') : tableGraphic(g, 'm1');
+  return `<div class="head"><div class="grow"><h1>Şadırvan 101</h1><p class="sub">${esc(fmtDate(g.date))} · ${g.present.length} kişi · ${g.rounds.length + 1}. el</p></div><button class="sec" style="min-height:38px;font-size:13px;padding:0 12px" data-go="add">+ Gelen var</button></div>
+  <div class="tables ${g.tables === 2 ? 'two' : ''}">${tbls}</div>
+  <div class="chips"><small>Kenarda</small>${bench.length ? bench.map((id) => `<span class="chip">${esc(name(id))}</span>`).join('') : '<small>kimse yok</small>'}${gone.map((id) => `<span class="chip x">${esc(name(id))}</span>`).join('')}<button class="ghost" style="margin-left:auto" data-go="seat">Masayı düzenle</button></div>
+  ${V.toast ? `<div class="toast"><span>${esc(V.toast)}</span>${V.toastEdit ? '<button data-go="seat">Değiştir</button>' : ''}<button data-act="untoast" aria-label="Kapat">✕</button></div>` : ''}
+  <button class="pri big" style="margin-top:12px" data-act="enter">${g.rounds.length + 1}. eli gir</button>
+  <div class="card">${stTable(st, [['Toplam', (r) => r.tot, 't'], ['El', (r) => r.el], ['1.lik', (r) => r.w]])}<p class="note">Masada 0-2-3-5, kenarda 3 puan. En düşük toplam önde.</p></div>
+  <div class="row" style="margin-top:12px"><button class="sec" data-act="sharelive">Paylaş</button><button class="sec" data-act="undo" ${g.rounds.length ? '' : 'disabled'}>Son eli geri al</button></div>
+  ${V.confirm === 'finish' ? `<div class="dark"><p>Oyun bitirilip arşive kaydedilecek.</p><div class="row" style="margin-top:10px"><button class="pri" data-act="finishyes">Bitir ve kaydet</button><button class="sec" style="background:var(--bg)" data-act="noconfirm">Vazgeç</button></div></div>` : `<button class="sec big" style="margin-top:10px" data-act="finish">Oyunu bitir</button>`}
+  ${V.confirm === 'cancel' ? `<div class="dark"><p>Bu oyun kaydedilmeden silinecek.</p><div class="row" style="margin-top:10px"><button class="pri" style="background:#c0503c;color:#fff" data-act="cancelyes">Evet, sil</button><button class="sec" style="background:var(--bg)" data-act="noconfirm">Vazgeç</button></div></div>` : `<button class="ghost" style="width:100%;margin-top:6px;color:var(--mut)" data-act="cancel">Oyunu kaydetmeden sil</button>`}`;
+}
+
+function vEnter() {
+  const g = S.game;
+  const tabs = (g.tables === 2 ? ['m1', 'm2'] : ['m1']).map((t) => {
+    const ids = atTable(g, t), label = g.tables === 2 ? (t === 'm1' ? 'Masa 1' : 'Masa 2') : 'Masa';
+    if (ids.length !== 4) return `<div class="dark"><h2>${label}</h2><p class="note" style="margin:6px 0 0">Masada ${ids.length} kişi var. Bu elde puan girmek için 4 kişi olmalı. Masada olmayanlar kenar puanı alır.</p></div>`;
+    const pk = V.picks[t] || [];
+    return `<h2 style="margin:16px 6px 0">${label}</h2><div class="tiles">${ids.map((id) => { const r = pk.indexOf(id); return `<button class="tile ${r >= 0 ? 'r r' + (r + 1) : ''}" data-pick="${id}" data-t="${t}"><span class="n">${r >= 0 ? r + 1 : '·'}</span><b>${esc(name(id))}</b><small>${r >= 0 ? PTS[r] + ' puan' : 'seçilmedi'}</small></button>`; }).join('')}</div>`;
+  }).join('');
+  return head(g.rounds.length + 1 + '. el', 'Bitiriş sırasıyla dokun', 'live') + tabs +
+  `<p class="note">Üç kişiyi seçince dördüncüsü kendiliğinden işaretlenir. Yanlış seçimde kişiye tekrar dokun.</p>
+  <div class="row" style="margin-top:14px"><button class="sec" style="flex:0 0 auto" data-act="clearpicks">Temizle</button><button class="pri" style="min-height:54px;font-size:17px" data-act="saveel" ${canSave() ? '' : 'disabled'}>Eli kaydet</button></div>`;
+}
+function canSave() {
+  const g = S.game; const ts = (g.tables === 2 ? ['m1', 'm2'] : ['m1']).filter((t) => atTable(g, t).length === 4);
+  return ts.length > 0 && ts.every((t) => (V.picks[t] || []).length === 4);
+}
+
+function vAdd() {
+  const g = S.game;
+  const others = S.players.filter((p) => !g.present.includes(p.id)).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+  return head('Gelen var', 'Oyun sürerken katılan oyuncu', 'live') +
+  `<div class="card"><h2 style="padding:4px 0">Kayıtlı, bu oyunda olmayanlar</h2><div class="list">${others.length ? others.map((p) => `<div class="prow"><b>${esc(p.name)}</b><button class="opt on" style="background:var(--gold);color:var(--bg)" data-join="${p.id}">Oyuna ekle</button></div>`).join('') : '<p class="note">Kayıtlı herkes zaten oyunda.</p>'}</div></div>
+  <form class="row" style="margin-top:12px" data-form="joinnew"><input type="text" id="jname" placeholder="Kayıtlı değilse adını yaz" maxlength="20" autocomplete="off"><button class="sec" style="flex:0 0 auto;color:var(--gold)">Ekle</button></form>
+  <p class="note">Gelen oyuncu kenara yazılır. Gelmeden önce oynanan eller ona 3 puan sayılır. Masaya ne zaman gireceğini sen seçersin.</p>`;
+}
+
+function vGames() {
+  const list = S.archive.slice().sort((a, b) => b.date.localeCompare(a.date) || b.ts - a.ts);
+  const open = list.find((x) => x.id === V.open);
+  return head('Oyunlar', S.archive.length + ' kayıtlı oyun', 'home') +
+  `<button class="sec" style="width:100%" data-go="month">Ay sıralaması</button>
+  <div class="dark" style="padding:6px 8px">${list.length ? list.map((x) => `<button class="game ${x.id === V.open ? 'on' : ''}" data-open="${x.id}"><span><b>${esc(fmtDate(x.date))}</b><small>${x.rows.length} kişi · ${x.eller} el</small></span><em>${esc(x.rows[0] ? x.rows[0].name : '')}</em></button>`).join('') : '<p class="note">Henüz bitmiş oyun yok.</p>'}</div>
+  ${open ? `<div class="card"><h2 style="padding:4px 0">${esc(fmtDate(open.date))}</h2>${stTable(open.rows, [['Toplam', (r) => r.tot, 't'], ['El', (r) => r.el], ['1.lik', (r) => r.w]])}</div>
+  <div class="row" style="margin-top:10px"><button class="sec" data-act="sharegame">Paylaş</button>${V.confirm === 'delgame' ? `<button class="pri" style="background:#c0503c;color:#fff" data-act="delgameyes">Silmeyi onayla</button>` : `<button class="sec" data-act="delgame">Oyunu sil</button>`}</div>` : ''}`;
+}
+
+function monthRows(m) {
+  const games = S.archive.filter((x) => x.date.slice(0, 7) === m), map = {};
+  games.forEach((x) => x.rows.forEach((r, i) => {
+    const k = r.name; map[k] = map[k] || { name: k, g: 0, w: 0, tot: 0 };
+    map[k].g++; map[k].tot += MONTH_PTS[i] || 0; if (i === 0) map[k].w++;
+  }));
+  return { games: games.length, rows: Object.values(map).sort((a, b) => b.tot - a.tot || b.w - a.w || a.name.localeCompare(b.name, 'tr')) };
+}
+function vMonth() {
+  const months = [...new Set(S.archive.map((x) => x.date.slice(0, 7)))].sort().reverse();
+  const m = V.month && months.includes(V.month) ? V.month : months[0];
+  if (!m) return head('Ay sıralaması', '', 'games') + '<p class="note">Bitmiş oyun olunca burada ayın sıralaması görünür.</p>';
+  const d = monthRows(m), lead = d.rows[0], second = d.rows[1];
+  return head(esc(fmtMonth(m)), 'Ayın birincisi yarışı · ' + d.games + ' oyun', 'games') +
+  (months.length > 1 ? `<div class="row">${months.map((x) => `<button class="${x === m ? 'pri' : 'sec'}" style="flex:0 0 auto;min-height:40px" data-month="${x}">${esc(fmtMonth(x))}</button>`).join('')}</div>` : '') +
+  (lead ? `<div class="tcard" style="margin-top:12px"><div style="display:flex;gap:14px;align-items:center;padding:14px"><span style="width:52px;height:68px;border-radius:8px;background:var(--tile);color:var(--red);font-size:32px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">1</span><span><small style="color:#cfe6d8">Şu an önde</small><b style="display:block;font-size:24px">${esc(lead.name)}</b><small style="color:#cfe6d8">${lead.tot} puan${second ? ' · ' + esc(second.name) + ' ' + (lead.tot - second.tot) + ' puan geride' : ''}</small></span></div></div>` : '') +
+  `<div class="card">${stTable(d.rows, [['Oyun', (r) => r.g], ['1.lik', (r) => r.w], ['Puan', (r) => r.tot, 't']])}</div>
+  <p class="note">Her oyunun sonundaki sıraya göre: 1. 10, 2. 8, 3. 6, 4. 5, 5. 4, 6. 3, 7. 2, 8. 1 puan. Gelmediği oyundan puan almaz. En çok puan ayın birincisi.</p>
+  <button class="sec big" style="margin-top:12px" data-act="sharemonth" data-m="${m}">Paylaş</button>`;
+}
+
+function render() {
+  if (S.game && ['home', 'setup'].includes(V.view)) V.view = 'live';
+  if (!S.game && ['live', 'seat', 'enter', 'add'].includes(V.view)) V.view = 'home';
+  const f = { home: vHome, setup: vSetup, seat: vSeat, live: vLive, enter: vEnter, add: vAdd, games: vGames, month: vMonth }[V.view] || vHome;
+  $('#app').innerHTML = f() + (V.modal ? `<div class="modal"><div><h2>Sıralama görseli</h2><p class="note" style="margin:6px 0 0">Görseli indir ya da üstüne basılı tutup paylaş, sonra WhatsApp’ta gönder.</p><img src="${V.modal.url}" alt="Sıralama görseli" style="width:100%;border-radius:12px;margin:10px 0;max-height:55vh;object-fit:contain;background:#24160d"><div class="row"><button class="pri" data-act="dlimg">İndir</button><button class="sec" style="background:var(--bg)" data-act="closemodal">Kapat</button></div></div></div>` : '');
+}
+
+/* ---------- olaylar ---------- */
+document.addEventListener('submit', (e) => {
+  const f = e.target.dataset.form; if (!f) return; e.preventDefault();
+  if (f === 'addp') { const v = $('#pname').value.trim(); if (!v) return; const id = uid(); set(() => { S.players.push({ id, name: v }); V.sel.push(id); }); $('#pname').focus(); }
+  if (f === 'joinnew') { const v = $('#jname').value.trim(); if (!v) return; const id = uid(); set(() => { S.players.push({ id, name: v }); join(id); }); }
+});
+function join(id) {
+  const g = S.game; if (g.present.includes(id)) return;
+  g.present.push(id); g.rounds.forEach((r) => { r.scores[id] = BENCH; }); setStatus(g, id, 'k');
+  V.toast = name(id) + ' oyuna eklendi, kenarda bekliyor.'; V.toastEdit = true; V.view = 'live';
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset, g = S.game;
+  if (d.go) return go(d.go);
+  if (d.tog) { const i = V.sel.indexOf(d.tog); i >= 0 ? V.sel.splice(i, 1) : V.sel.push(d.tog); return render(); }
+  if (d.delp) return set(() => { S.players = S.players.filter((p) => p.id !== d.delp); V.sel = V.sel.filter((x) => x !== d.delp); });
+  if (d.seat) return set(() => setStatus(g, d.seat, d.v));
+  if (d.tables) return set(() => { g.tables = +d.tables; if (g.tables === 1) g.present.forEach((id) => { if (g.status[id] === 'm2') setStatus(g, id, 'k'); }); V.picks = {}; });
+  if (d.pick) {
+    const t = d.t, ids = atTable(g, t); let p = (V.picks[t] || []).slice(); const i = p.indexOf(d.pick);
+    if (i >= 0) p = p.slice(0, i); else if (p.length < 4) p.push(d.pick);
+    if (p.length === 3) p.push(ids.find((x) => !p.includes(x)));
+    V.picks[t] = p; return render();
+  }
+  if (d.join) return set(() => join(d.join));
+  if (d.open) { V.open = V.open === d.open ? null : d.open; V.confirm = ''; return render(); }
+  if (d.month) { V.month = d.month; return render(); }
+  const a = d.act;
+  if (a === 'newgame') { V.sel = []; V.edit = false; return go('setup'); }
+  if (a === 'editp') { V.edit = !V.edit; return render(); }
+  if (a === 'start') {
+    const st = {}; V.sel.forEach((id) => { st[id] = 'k'; });
+    return set(() => { S.game = { id: uid(), date: today(), present: V.sel.slice(), status: st, benchQ: V.sel.slice(), tables: 1, rounds: [] }; V.started = true; V.toast = ''; V.view = 'seat'; });
+  }
+  if (a === 'enter') { V.picks = {}; return go('enter'); }
+  if (a === 'clearpicks') { V.picks = {}; return render(); }
+  if (a === 'saveel') return set(saveEl);
+  if (a === 'undo') return set(() => { const r = g.rounds.pop(); if (r && r.prev) { g.status = r.prev.status; g.benchQ = r.prev.benchQ; g.tables = r.prev.tables; g.present.forEach((id) => { if (!g.status[id]) setStatus(g, id, 'k'); }); } V.toast = 'Son el geri alındı.'; V.toastEdit = false; });
+  if (a === 'untoast') { V.toast = ''; return render(); }
+  if (a === 'finish' || a === 'cancel' || a === 'delgame') { V.confirm = a; return render(); }
+  if (a === 'noconfirm') { V.confirm = ''; return render(); }
+  if (a === 'finishyes') return set(() => {
+    const rows = standings(g).map((r) => ({ name: r.name, tot: r.tot, el: r.el, w: r.w }));
+    if (g.rounds.length) S.archive.push({ id: g.id, ts: Date.now(), date: g.date, eller: g.rounds.length, rows });
+    S.game = null; V.open = g.rounds.length ? g.id : null; V.toast = ''; V.view = 'games'; V.confirm = '';
+  });
+  if (a === 'cancelyes') return set(() => { S.game = null; V.toast = ''; V.view = 'home'; V.confirm = ''; });
+  if (a === 'delgameyes') return set(() => { S.archive = S.archive.filter((x) => x.id !== V.open); V.open = null; V.confirm = ''; });
+  if (a === 'sharelive') return shareImg(fmtDate(g.date), g.rounds.length + '. el sonrası · ' + g.present.length + ' kişi', standings(g), [['Toplam', (r) => r.tot, 1], ['El', (r) => r.el], ['1.lik', (r) => r.w]]);
+  if (a === 'sharegame') { const x = S.archive.find((y) => y.id === V.open); return shareImg(fmtDate(x.date), 'Oyun sonucu · ' + x.eller + ' el · ' + x.rows.length + ' kişi', x.rows, [['Toplam', (r) => r.tot, 1], ['El', (r) => r.el], ['1.lik', (r) => r.w]]); }
+  if (a === 'sharemonth') { const m = d.m, r = monthRows(m); return shareImg(fmtMonth(m) + ' sıralaması', 'Ayın birincisi yarışı · ' + r.games + ' oyun', r.rows, [['Oyun', (x) => x.g], ['1.lik', (x) => x.w], ['Puan', (x) => x.tot, 1]]); }
+  if (a === 'closemodal') { V.modal = ''; return render(); }
+  if (a === 'dlimg') { const l = document.createElement('a'); l.href = V.modal.url; l.download = V.modal.name; document.body.appendChild(l); l.click(); l.remove(); return; }
+});
+
+function saveEl() {
+  const g = S.game, ts = (g.tables === 2 ? ['m1', 'm2'] : ['m1']).filter((t) => atTable(g, t).length === 4);
+  const scores = {}, ranks = {};
+  g.present.forEach((id) => { scores[id] = BENCH; });
+  ts.forEach((t) => { ranks[t] = V.picks[t].slice(); ranks[t].forEach((id, i) => { scores[id] = PTS[i]; }); });
+  g.rounds.push({ scores, ranks, prev: { status: Object.assign({}, g.status), benchQ: g.benchQ.slice(), tables: g.tables } });
+  // öneri: puanı yazan kişi masa düzeninden değiştirebilir
+  let note = '';
+  if (g.tables === 1 && ranks.m1) {
+    const bench = g.benchQ.filter((id) => g.status[id] === 'k'), k = Math.min(bench.length, 4);
+    if (k) {
+      const leave = ranks.m1.slice(4 - k), enter = bench.slice(0, k);
+      enter.forEach((id) => setStatus(g, id, 'm1')); leave.forEach((id) => setStatus(g, id, 'k'));
+      note = 'Masaya giren: ' + enter.map(name).join(', ') + '. Kenara çıkan: ' + leave.map(name).join(', ') + '.';
+    }
+  } else if (g.tables === 2 && ranks.m1 && ranks.m2) {
+    const down = ranks.m1.slice(2), up = ranks.m2.slice(0, 2);
+    down.forEach((id) => setStatus(g, id, 'm2')); up.forEach((id) => setStatus(g, id, 'm1'));
+    note = 'Üst masaya çıkan: ' + up.map(name).join(', ') + '. Alt masaya inen: ' + down.map(name).join(', ') + '.';
+  }
+  V.toast = note ? 'Öneriye göre düzenlendi. ' + note : 'El kaydedildi.'; V.toastEdit = !!note;
+  V.picks = {}; V.view = 'live';
+}
+render();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
