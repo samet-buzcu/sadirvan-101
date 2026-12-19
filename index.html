@@ -167,16 +167,17 @@ function drawCard(title, sub, rows, cols) {
   x.fillStyle = '#6b5a45'; x.font = '500 28px system-ui, sans-serif';
   x.fillText('#', pad + 10, top + 34); x.fillText('Oyuncu', pad + 70, top + 34);
   x.textAlign = 'right'; cols.forEach((cl, i) => x.fillText(cl[0], colX[i], top + 34)); x.textAlign = 'left';
+  const rk = rankList(rows);
   rows.forEach((r, i) => {
     const Y = top + 60 + i * rowH;
     x.fillStyle = '#e4dccb'; x.fillRect(pad + 4, Y, W - 2 * pad - 8, 2);
     const mid = Y + rowH / 2 + 14;
-    x.fillStyle = '#6b5a45'; x.font = '500 32px system-ui, sans-serif'; x.fillText(String(i + 1), pad + 10, mid);
-    x.fillStyle = '#1d1a16'; x.font = (i ? '500' : '800') + ' 40px system-ui, sans-serif';
+    x.fillStyle = '#6b5a45'; x.font = '500 32px system-ui, sans-serif'; x.fillText(String(rk[i]), pad + 10, mid);
+    x.fillStyle = '#1d1a16'; x.font = (rk[i] === 1 ? '800' : '500') + ' 40px system-ui, sans-serif';
     let nm = r.name; while (x.measureText(nm).width > colX[0] - 190 - pad - 70 && nm.length > 2) nm = nm.slice(0, -2) + '…';
     x.fillText(nm, pad + 70, mid);
     x.textAlign = 'right';
-    cols.forEach((cl, j) => { const big = cl[2]; x.font = (big ? '800 46px' : '500 34px') + ' system-ui, sans-serif'; x.fillStyle = big && i === 0 ? '#b0362a' : '#1d1a16'; x.fillText(String(cl[1](r)), colX[j], mid); });
+    cols.forEach((cl, j) => { const big = cl[2]; x.font = (big ? '800 46px' : '500 34px') + ' system-ui, sans-serif'; x.fillStyle = big && rk[i] === 1 ? '#b0362a' : '#1d1a16'; x.fillText(String(cl[1](r)), colX[j], mid); });
     x.textAlign = 'left';
   });
   x.fillStyle = '#d8c6ae'; x.font = '400 28px system-ui, sans-serif';
@@ -193,7 +194,9 @@ async function shareImg(title, sub, rows, cols) {
 
 /* ---------- ortak parçalar ---------- */
 const head = (title, sub, back) => `<div class="head">${back ? `<button class="back" data-go="${back}" aria-label="Geri">‹</button>` : ''}<div class="grow"><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div></div>`;
-const stTable = (rows, cols) => `<table class="st"><thead><tr><th>#</th><th>Oyuncu</th>${cols.map((c) => `<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr class="${i ? '' : 'lead'}"><td>${i + 1}</td><td>${esc(r.name)}</td>${cols.map((c) => `<td class="${c[2] || ''}">${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const rankList = (rows) => { const out = []; rows.forEach((x, i) => { const p = rows[i - 1]; out.push(i && p.tot === x.tot && p.w === x.w ? out[i - 1] : i + 1); }); return out; };
+const winners = (rows) => { const rk = rankList(rows); return rows.filter((_, i) => rk[i] === 1); };
+const stTable = (rows, cols) => `<table class="st"><thead><tr><th>#</th><th>Oyuncu</th>${cols.map((c) => `<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${((rk) => rows.map((r, i) => `<tr class="${rk[i] === 1 ? 'lead' : ''}"><td>${rk[i]}</td><td>${esc(r.name)}</td>${cols.map((c) => `<td class="${c[2] || ''}">${c[1](r)}</td>`).join('')}</tr>`).join(''))(rankList(rows))}</tbody></table>`;
 
 function tableGraphic(g, t, label) {
   const ids = atTable(g, t);
@@ -282,29 +285,29 @@ function vGames() {
   const open = list.find((x) => x.id === V.open);
   return head('Oyunlar', S.archive.length + ' kayıtlı oyun', 'home') +
   `<button class="sec" style="width:100%" data-go="month">Ay sıralaması</button>
-  <div class="dark" style="padding:6px 8px">${list.length ? list.map((x) => `<button class="game ${x.id === V.open ? 'on' : ''}" data-open="${x.id}"><span><b>${esc(fmtDate(x.date))}</b><small>${x.rows.length} kişi · ${x.eller} el</small></span><em>${esc(x.rows[0] ? x.rows[0].name : '')}</em></button>`).join('') : '<p class="note">Henüz bitmiş oyun yok.</p>'}</div>
+  <div class="dark" style="padding:6px 8px">${list.length ? list.map((x) => `<button class="game ${x.id === V.open ? 'on' : ''}" data-open="${x.id}"><span><b>${esc(fmtDate(x.date))}</b><small>${x.rows.length} kişi · ${x.eller} el</small></span><em>${esc(winners(x.rows).map((w) => w.name).join(', '))}</em></button>`).join('') : '<p class="note">Henüz bitmiş oyun yok.</p>'}</div>
   ${open ? `<div class="card"><h2 style="padding:4px 0">${esc(fmtDate(open.date))}</h2>${stTable(open.rows, [['Toplam', (r) => r.tot, 't'], ['El', (r) => r.el], ['1.lik', (r) => r.w]])}</div>
   <div class="row" style="margin-top:10px"><button class="sec" data-act="sharegame">Paylaş</button>${V.confirm === 'delgame' ? `<button class="pri" style="background:#c0503c;color:#fff" data-act="delgameyes">Silmeyi onayla</button>` : `<button class="sec" data-act="delgame">Oyunu sil</button>`}</div>` : ''}`;
 }
 
 function monthRows(m) {
   const games = S.archive.filter((x) => x.date.slice(0, 7) === m), map = {};
-  games.forEach((x) => x.rows.forEach((r, i) => {
+  games.forEach((x) => { const rk = rankList(x.rows); x.rows.forEach((r, i) => {
     const k = r.name; map[k] = map[k] || { name: k, g: 0, w: 0, tot: 0 };
-    map[k].g++; map[k].tot += MONTH_PTS[i] || 0; if (i === 0) map[k].w++;
-  }));
+    map[k].g++; map[k].tot += MONTH_PTS[rk[i] - 1] || 0; if (rk[i] === 1) map[k].w++;
+  }); });
   return { games: games.length, rows: Object.values(map).sort((a, b) => b.tot - a.tot || b.w - a.w || a.name.localeCompare(b.name, 'tr')) };
 }
 function vMonth() {
   const months = [...new Set(S.archive.map((x) => x.date.slice(0, 7)))].sort().reverse();
   const m = V.month && months.includes(V.month) ? V.month : months[0];
   if (!m) return head('Ay sıralaması', '', 'games') + '<p class="note">Bitmiş oyun olunca burada ayın sıralaması görünür.</p>';
-  const d = monthRows(m), lead = d.rows[0], second = d.rows[1];
+  const d = monthRows(m), leads = winners(d.rows), lead = leads[0], second = d.rows[leads.length];
   return head(esc(fmtMonth(m)), 'Ayın birincisi yarışı · ' + d.games + ' oyun', 'games') +
   (months.length > 1 ? `<div class="row">${months.map((x) => `<button class="${x === m ? 'pri' : 'sec'}" style="flex:0 0 auto;min-height:40px" data-month="${x}">${esc(fmtMonth(x))}</button>`).join('')}</div>` : '') +
-  (lead ? `<div class="tcard" style="margin-top:12px"><div style="display:flex;gap:14px;align-items:center;padding:14px"><span style="width:52px;height:68px;border-radius:8px;background:var(--tile);color:var(--red);font-size:32px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">1</span><span><small style="color:#cfe6d8">Şu an önde</small><b style="display:block;font-size:24px">${esc(lead.name)}</b><small style="color:#cfe6d8">${lead.tot} puan${second ? ' · ' + esc(second.name) + ' ' + (lead.tot - second.tot) + ' puan geride' : ''}</small></span></div></div>` : '') +
+  (lead ? `<div class="tcard" style="margin-top:12px"><div style="display:flex;gap:14px;align-items:center;padding:14px"><span style="width:52px;height:68px;border-radius:8px;background:var(--tile);color:var(--red);font-size:32px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">1</span><span><small style="color:#cfe6d8">${leads.length > 1 ? 'Ortak birinci' : 'Şu an önde'}</small><b style="display:block;font-size:24px">${esc(leads.map((w) => w.name).join(', '))}</b><small style="color:#cfe6d8">${lead.tot} puan${second ? ' · ' + esc(second.name) + ' ' + (lead.tot - second.tot) + ' puan geride' : ''}</small></span></div></div>` : '') +
   `<div class="card">${stTable(d.rows, [['Oyun', (r) => r.g], ['1.lik', (r) => r.w], ['Puan', (r) => r.tot, 't']])}</div>
-  <p class="note">Her oyunun sonundaki sıraya göre: 1. 10, 2. 8, 3. 6, 4. 5, 5. 4, 6. 3, 7. 2, 8. 1 puan. Gelmediği oyundan puan almaz. En çok puan ayın birincisi.</p>
+  <p class="note">Her oyunun sonundaki sıraya göre: 1. 10, 2. 8, 3. 6, 4. 5, 5. 4, 6. 3, 7. 2, 8. 1 puan. Puanı ve birinciliği eşit olanlar aynı sırayı paylaşır. Gelmediği oyundan puan almaz. En çok puan ayın birincisi.</p>
   <button class="sec big" style="margin-top:12px" data-act="sharemonth" data-m="${m}">Paylaş</button>`;
 }
 
